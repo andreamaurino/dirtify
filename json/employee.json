@@ -1,5 +1,17 @@
 {
-    "datasetName": "Employee.csv",
+    "datasetName": "C:/Users/mauri/Universita Degli Studi Dropbox/Andrea Maurino/lavoro/ricerca/Dq4ML/epc/dirtify/datasetRoot/Employee.csv",
+    "targetVariable": "LeaveOrNot",
+    "features": [
+        "Education",
+        "JoiningYear",
+        "City",
+        "PaymentTier",
+        "Age",
+        "Gender",
+        "EverBenched",
+        "ExperienceInCurrentDomain",
+        "LeaveOrNot"
+    ],
     "machineLearningModels": [
         "lr",
         "knn",
@@ -17,78 +29,360 @@
         "rf",
         "et",
         "gbc",
+        "lightgbm",
         "catboost"
     ],
-    "discreteFeatures": [
-        "JoiningYear",
-        "Age",
-        "ExperienceInCurrentDomain"
-    ],
-    "continousFeatures": [],
-    "categoricalFeaturesString": [
-        "Education",
-        "City",
-        "Gender"
-    ],
-    "categoricalFeaturesInteger": [
-        "PaymentTier"
-    ],
-    "binaryFeatures": [],
     "Experiments": [
         {
             "Errortype": "standard"
         },
         {
-            "Errortype": "missing",
-            "Step": 0.2,
-            "columns": [
-                "JoiningYear",
-                "Age",
-                "ExperienceInCurrentDomain",
-                "PaymentTier",
-                "Education",
-                "City",
-                "Gender"
-            ]
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "Education"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "duplicate",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "JoiningYear"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "City"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "PaymentTier"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "Age"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "Gender"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "EverBenched"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "duplicate",
+            "Strategy": {
+                "affected_features": [
+                    "ExperienceInCurrentDomain"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "labels",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": "LeaveOrNot",
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "outlier",
-            "FeatureType": "discrete",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "Education"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "outlier",
-            "FeatureType": "categoricalString",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "JoiningYear"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "outlier",
-            "FeatureType": "categoricalInt",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "City"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "outlier",
+            "Strategy": {
+                "affected_features": [
+                    "PaymentTier"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "outlier",
+            "Strategy": {
+                "affected_features": [
+                    "Age"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "outlier",
+            "Strategy": {
+                "affected_features": [
+                    "Gender"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "outlier",
+            "Strategy": {
+                "affected_features": [
+                    "EverBenched"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "outlier",
+            "Strategy": {
+                "affected_features": [
+                    "ExperienceInCurrentDomain"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "noise",
-            "FeatureType": "discrete",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "Education"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "noise",
-            "FeatureType": "categoricalString",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "JoiningYear"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         },
         {
             "Errortype": "noise",
-            "FeatureType": "categoricalInt",
-            "Step": 0.2
+            "Strategy": {
+                "affected_features": [
+                    "City"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "noise",
+            "Strategy": {
+                "affected_features": [
+                    "PaymentTier"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "noise",
+            "Strategy": {
+                "affected_features": [
+                    "Age"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "noise",
+            "Strategy": {
+                "affected_features": [
+                    "Gender"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "noise",
+            "Strategy": {
+                "affected_features": [
+                    "EverBenched"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
+        },
+        {
+            "Errortype": "noise",
+            "Strategy": {
+                "affected_features": [
+                    "ExperienceInCurrentDomain"
+                ],
+                "selection_criteria": "all",
+                "percentage": 0.2,
+                "mode": "new",
+                "perturbate_data": {
+                    "distribution": "random"
+                }
+            }
         }
-    ],
-    "targetVariable": "LeaveOrNot"
+    ]
 }
