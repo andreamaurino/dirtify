@@ -34,6 +34,8 @@ MANIFEST
 !experiments/optdigit_sample.csv
 
 dirtify/
+dirty/
+experiments/checkpoints_*/
 # PyInstaller
 #  Usually these files are written by a python script from a template
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.

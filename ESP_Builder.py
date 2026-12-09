@@ -485,26 +485,36 @@ if __name__ == "__main__":
         
     
     parser = argparse.ArgumentParser(description='ESP Builder — Sensitivity Analysis')
-    parser.add_argument('--dataset',        required=True,   help='Nome del dataset (es. optdigits.csv)')
+    parser.add_argument('--experiments',    default=None,    help='CSV con tutti gli esperimenti (output di run_experiments.py)')
+    parser.add_argument('--dataset',        default=None,    help='Nome del dataset (es. optdigits.csv). Se manca --experiments si legge ./experiments/experiments_<dataset>; se manca --dataset si ricava dal nome del CSV')
     parser.add_argument('--metric',         default='AMI',   help='Metrica (default: AMI)')
     parser.add_argument('--aepc', type=float,      default=0.05, help='Soglia |AEPC| (default: 0.05)')
     parser.add_argument('--target',         default=None,    help='Nome colonna target (richiesto se metric=RMSE)')
+    parser.add_argument('--original',       default=None,    help='CSV del dataset originale, usato solo con metric=RMSE (default: ./datasetRoot/<dataset>)')
+    parser.add_argument('--recompute',      action='store_true', help='Ricalcola EPC e curve anche se esiste il file in CurveData/')
     parser.add_argument('--showall',         default="no",    help='"yes" per mostrare tutti gli scenari significativi, "no" per solo il report (default: no)')
     args = parser.parse_args()
 
-    dataset_name = args.dataset
+    if args.experiments is None and args.dataset is None:
+        parser.error('serve --experiments oppure --dataset')
+
+    if args.experiments:
+        percorso_file = args.experiments
+        dataset_name = args.dataset or re.sub(r'^experiments_', '', os.path.basename(percorso_file))
+    else:
+        dataset_name = args.dataset
+        percorso_file = './experiments/experiments_' + dataset_name
+    filename = percorso_file
     metric       = args.metric
     AEPC_ABS_THRESHOLD = args.aepc
     show_all_results = args.showall.lower() == "yes"
-    filename = 'experiments_' + dataset_name
-    percorso_file = './experiments/' + filename
 
     df_caricato = pd.read_csv(percorso_file)
 
     # calcola target_std_D0 solo se metric=RMSE
     target_std_D0 = None
     if metric == 'RMSE':
-        d0_path = './datasetRoot/' + dataset_name
+        d0_path = args.original or './datasetRoot/' + dataset_name
         d0_df = pd.read_csv(d0_path)
         if args.target is None:
             target_col = d0_df.columns[-1]
@@ -518,7 +528,14 @@ if __name__ == "__main__":
     clean_name = dataset_name.replace('.csv', '')
     file_path = f"./CurveData/{clean_name}_{metric}_curve.json"
 
-    if os.path.exists(file_path):
+    # la cache in CurveData/ è valida solo se più recente del CSV degli esperimenti
+    cache_ok = (
+        os.path.exists(file_path)
+        and not args.recompute
+        and os.path.getmtime(file_path) >= os.path.getmtime(percorso_file)
+    )
+    if cache_ok:
+        print(f"  [INFO] uso le curve già calcolate in {file_path} (--recompute per ricalcolarle)")
         json_path = file_path
     else:
         epc_df = epc_calcolus.start(dataset_name, filename, metric)

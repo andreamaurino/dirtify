@@ -80,19 +80,38 @@ python Configurator.py
 
 This produces a JSON configuration file (e.g., `./json/config_mydata.json`) that specifies the full experimental grid.
 
-### Step 2 — Run the experiments
+### Step 2 — Generate the dirty datasets
 
 ```bash
-python Trainer.py ./json/config_mydata.json
+python generate_dirty.py --config ./json/config_mydata.json --runs 20
 ```
 
-The Trainer injects errors at each corruption level, trains each model, and stores performance metrics in `./experiments/`.
+For each run the clean dataset is split once into train/test (`test_size=0.2`, `random_state=run`, or the `testset` named in the JSON). The test set is saved once per run and stays clean. Errors are injected only into the training set, one level after another (pucktrick `extended` mode), with a fixed seed per run and experiment. The result is laid out like this:
 
-### Step 3 — Compute and visualise the ESP
+```
+dirty/mydata/manifest.json
+dirty/mydata/run_00/train.csv            # clean baseline
+dirty/mydata/run_00/test.csv             # shared by every experiment of the run
+dirty/mydata/run_00/<errorType>/<feature>/p020.csv, p040.csv, ...
+```
+
+### Step 3 — Run the experiments
 
 ```bash
-python ESP_Builder.py --dataset mydata.csv --metric F1 --aepc 0.05
+python run_experiments.py dirty/mydata ./json/config_mydata.json --workers 8
 ```
+
+This trains every model on the clean baseline and on each saved dirty dataset, evaluates it on the run's test set, and writes `./experiments/experiments_mydata.csv`. Progress is checkpointed for each experiment and level, so you can resume an interrupted job by launching it again. The JSON must be the same one used in Step 2; otherwise the tool stops.
+
+The legacy `python Trainer.py ./json/config_mydata.json` still injects errors and trains in a single step.
+
+### Step 4 — Compute and visualise the ESP
+
+```bash
+python ESP_Builder.py --experiments ./experiments/experiments_mydata.csv --metric F1_Macro --aepc 0.05
+```
+
+Use `--recompute` to ignore cached curves in `CurveData/`. Cached curves are recomputed automatically when the experiments CSV is newer. Use `--original` to give the clean dataset path for RMSE.
 
 This produces:
 - A CSV with significant ESP scenarios (filtered by Wilcoxon + BY-FDR + |AEPC| > threshold)

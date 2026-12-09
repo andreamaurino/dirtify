@@ -17,9 +17,14 @@ import os
 
 def start(dataset_name, filename,performance_metric="Accuracy"):
    # Setup percorsi e connessione
-    filename = f"experiments_{dataset_name}"
-    experiment_path = os.path.join('experiments', filename)
-    
+    # filename può essere il percorso del CSV degli esperimenti; altrimenti
+    # si usa il percorso storico experiments/experiments_<dataset_name>
+    if filename and os.path.isfile(filename):
+        experiment_path = filename
+    else:
+        experiment_path = os.path.join('experiments', f"experiments_{dataset_name}")
+    os.makedirs('./epc_at', exist_ok=True)
+
     con = duckdb.connect(f"{dataset_name}.db")
     
     # 1. Caricamento dati originali
