@@ -22,8 +22,10 @@
         "lasso",
         "en",
         "dt",
+        "rf",
         "knn",
-        "gbr"
+        "gbr",
+        "xgboost"
     ],
     "Experiments": [
         {

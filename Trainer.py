@@ -1,16 +1,17 @@
 import argparse
 import sys
-from PyQt5.QtWidgets import QApplication, QFileDialog
+#from PyQt5.QtWidgets import QApplication, QFileDialog
 import UI
 # forza flush immediato su stdout — fondamentale su HPC con output rediretto su file
 sys.stdout.reconfigure(line_buffering=True)
 def select_json_file():
-    app = QApplication(sys.argv)  
-    options = QFileDialog.Options()
-    options |= QFileDialog.DontUseNativeDialog
-    file_name, _ = QFileDialog.getOpenFileName(None, "Select configuration file ", "", 
-                                                "JSON file (*.json);;all files (*)", 
-                                                options=options)
+    file_name=None   
+# app = QApplication(sys.argv)  
+#    options = QFileDialog.Options()
+#    options |= QFileDialog.DontUseNativeDialog
+#    file_name, _ = QFileDialog.getOpenFileName(None, "Select configuration file ", "", 
+#                                                "JSON file (*.json);;all files (*)", 
+#                                                options=options)
     return file_name
 
 if __name__ == "__main__":

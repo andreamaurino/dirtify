@@ -11,7 +11,7 @@ from pucktrick.labels import *
 #X["income"] = y
 #X.to_csv("adult_clean.csv", index=False)
 
-from ucimlrepo import fetch_ucirepo 
+#from ucimlrepo import fetch_ucirepo 
   
 # fetch dataset 
 #optical_recognition_of_handwritten_digits = fetch_ucirepo(id=80) 
@@ -51,7 +51,7 @@ from ucimlrepo import fetch_ucirepo
 #print(feat1_ami)
 #print(feat2_ami)
 #print("Identici?", np.allclose(feat1_ami, feat2_ami))
-from ucimlrepo import fetch_ucirepo
+#from ucimlrepo import fetch_ucirepo
 
 # # Dry Bean
 # dry_bean = fetch_ucirepo(id=602)
@@ -474,6 +474,7 @@ from ucimlrepo import fetch_ucirepo
 #     print(df_raw["buggy"].unique())      # valori distinti presenti
 #     print(df_raw["buggy"].value_counts(dropna=False))  # include NaN
 
+
 # import pandas as pd
 # import numpy as np
 # from ucimlrepo import fetch_ucirepo
@@ -569,28 +570,109 @@ from ucimlrepo import fetch_ucirepo
 #         print(f"    missing: {df.isnull().sum().sum()}")
 
 import pandas as pd
-import os
+import numpy as np
+from pucktrick.missing import missing
+from pucktrick.labels import labels
 
-base_dir = "./experiments"
+# -------------------------------------------------------------------
+# Carica Online Shoppers
+# -------------------------------------------------------------------
+DATASET_PATH = "datasetroot/online_shoppers_intention.csv"
+df = pd.read_csv(DATASET_PATH)
 
-for x in range(20):
-    filename = f"checkpoint_bike_sharing_sampled.csv_run{x}.csv"
-    filepath = os.path.join(base_dir, filename)
-    
-    if not os.path.exists(filepath):
-        print(f"[SKIP] File non trovato: {filename}")
-        continue
-    
-    df = pd.read_csv(filepath)
-    original_rows = len(df)
-    
-    # Rimuove righe che contengono "noise-shift" in qualsiasi colonna
-    mask = ~df.apply(lambda row: row.astype(str).str.contains("noise-shift").any(), axis=1)
-    df_filtered = df[mask]
-    
-    removed = original_rows - len(df_filtered)
-    df_filtered.to_csv(filepath, index=False)
-    
-    print(f"[OK] {filename}: {removed} righe rimosse, {len(df_filtered)} rimaste")
+# Revenue è booleano, convertiamo in 0/1
+df["Revenue"] = df["Revenue"].astype(int)
 
-print("\nDone.")
+print("=== Dataset originale D0 ===")
+print(f"Shape: {df.shape}")
+print(f"Revenue value counts:\n{df['Revenue'].value_counts().to_string()}")
+print(f"Revenue==0: {(df['Revenue']==0).sum()}  Revenue==1: {(df['Revenue']==1).sum()}")
+print(f"NaN in PageValues: {df['PageValues'].isna().sum()}")
+
+# -------------------------------------------------------------------
+# STEP 1 — missing 20% su PageValues, mode="new"
+# -------------------------------------------------------------------
+strategy_s1 = {
+    "affected_features": ["PageValues"],
+    "selection_criteria": "`Revenue` == 0",  # tutti
+    "percentage": 0.20,
+    "mode": "new",
+    "perturbate_data": {
+        "sampling": "random",
+        "distribution": "random"
+    }
+}
+
+err1, D1 = missing(df, strategy_s1)
+
+nan_s1 = D1["PageValues"].isna().sum()
+print(f"\n=== Step 1 — missing 20% su PageValues (mode=new) ===")
+print(f"NaN in PageValues: {nan_s1}  (atteso ~{int(len(df)*0.20)})")
+print(f"Revenue invariato: {(D1['Revenue'] == df['Revenue']).all()}")
+
+# -------------------------------------------------------------------
+# STEP 2 — missing 40% su PageValues, mode="extended"
+# Cambia solo percentage e mode — stesso metodo, stesso JSON
+# -------------------------------------------------------------------
+strategy_s2 = {
+    "affected_features": ["PageValues"],
+    "selection_criteria": "`Revenue` == 0",
+    "percentage": 0.40,
+    "mode": "extended",
+    "perturbate_data": {
+        "sampling": "random",
+        "distribution": "random"
+    }
+}
+
+err2, D2 = missing(D1, strategy_s2, original_df=df)
+
+nan_s2 = D2["PageValues"].isna().sum()
+nan_rows_s2 = D2[D2["PageValues"].isna()].index.tolist()
+print(f"\n=== Step 2 — missing 40% su PageValues (mode=extended) ===")
+print(f"NaN in PageValues: {nan_s2}  (atteso ~{int(len(df)*0.40)})")
+print(f"Sovrapposizioni con step 1: {nan_s1}  (devono essere tutte incluse)")
+print(f"Revenue invariato: {(D2['Revenue'] == df['Revenue']).all()}")
+
+# quante righe con NaN hanno Revenue==0?
+nan_rev0 = D2[D2["PageValues"].isna() & (D2["Revenue"] == 0)].shape[0]
+nan_rev1 = D2[D2["PageValues"].isna() & (D2["Revenue"] == 1)].shape[0]
+print(f"Di cui Revenue==0: {nan_rev0}  |  Revenue==1: {nan_rev1}")
+
+# -------------------------------------------------------------------
+# STEP 3 — label flip 50% su Revenue==0, mode="composed"
+# Agisce solo sulle righe già toccate dal missing in step 2
+# -------------------------------------------------------------------
+# strategy_s3 = {
+#     "affected_features": "Revenue",
+#     "selection_criteria": "`Revenue` == 0",,
+#     "percentage": 0.50,
+#     "mode": "composed",
+#     "perturbate_data": {
+#         "sampling": "random"
+#     }
+# }
+
+# err3, D3 = labels(D2, strategy_s3, original_df=df)
+
+# nan_s3         = D3["PageValues"].isna().sum()
+# flipped        = D3[(D3["Revenue"] == 1) & (df["Revenue"] == 0)].index.tolist()
+# nan_and_flip   = [i for i in flipped if pd.isna(D3.loc[i, "PageValues"])]
+# flip_no_nan    = [i for i in flipped if not pd.isna(D3.loc[i, "PageValues"])]
+
+# print(f"\n=== Step 3 — label flip 50% su Revenue==0 (mode=composed) ===")
+# print(f"NaN in PageValues: {nan_s3}  (invariato da step 2)")
+# print(f"Righe flippate (0→1): {len(flipped)}")
+# print(f"  di cui con NaN in PageValues : {len(nan_and_flip)}  (atteso = tutti)")
+# print(f"  di cui senza NaN in PageValues: {len(flip_no_nan)}  (atteso 0)")
+# print(f"\nRevenue value counts in D3:\n{D3['Revenue'].value_counts().to_string()}")
+
+# -------------------------------------------------------------------
+# Tabella di riepilogo
+# -------------------------------------------------------------------
+print("\n=== Tabella riepilogo ===")
+print(f"{'Step':<10} {'NaN PageValues':>16} {'Flip Revenue':>14} {'Sovrapposizioni':>17}")
+print("-" * 60)
+print(f"{'Step 1':<10} {nan_s1:>16} {'0':>14} {'—':>17}")
+print(f"{'Step 2':<10} {nan_s2:>16} {'0':>14} {'0':>17}")
+#print(f"{'Step 3':<10} {nan_s3:>16} {len(flipped):>14} {len(nan_and_flip):>17}")

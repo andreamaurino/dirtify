@@ -211,6 +211,19 @@
             }
         },
         {
+            "Errortype": "labels",
+            "Strategy": {
+                "affected_features": "cnt",
+                "selection_criteria": "all",
+                "percentage": 0.1,
+                "mode": "new",
+                "perturbate_data": {
+                    "sampling": "random",
+                    "distribution": "random"
+                }
+            }
+        },
+        {
             "Errortype": "missing",
             "Strategy": {
                 "affected_features": [
@@ -998,6 +1011,27 @@
                 "affected_features": [
                     "weekday"
                 ],
+                "selection_criteria": "all",
+                "percentage": 0.1,
+                "mode": "new",
+                "target_variable": "cnt",
+                "perturbate_data": {
+                    "sampling": "random",
+                    "distribution": "random",
+                    "param": {
+                        "distribution": "shift",
+                        "param": {
+                            "shift_value": 2.0,
+                            "shift_unit": "std",
+                            "shift_sign": "positive"
+                        }
+                    }
+                }
+            }
+        },
+        {  "Errortype": "noise-shift",
+            "Strategy": {
+                "affected_features": [],
                 "selection_criteria": "all",
                 "percentage": 0.1,
                 "mode": "new",

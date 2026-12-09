@@ -49,7 +49,7 @@ Data corruption is injected via [PuckTrick](https://github.com/andreamaurino/puc
 ## Installation
 
 ```bash
-git clone https://github.com/andreamaurino/dirtify.git
+git clone https://github.com/andeamaurino/dirtify.git
 cd dirtify
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -75,7 +75,7 @@ Choose or Save the dataset into the datasetRoot directory
 Run the Configurator to define which dataset, task, models, error types, and features to analyse:
 
 ```bash
-python configurator.py
+python Configurator.py
 ```
 
 This produces a JSON configuration file (e.g., `./json/config_mydata.json`) that specifies the full experimental grid.
